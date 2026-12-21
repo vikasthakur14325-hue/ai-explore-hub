@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Caller &amp; Analytics Console — AI Explore Hub</title>
+  <link rel="stylesheet" href="/static/css/admin.css" />
+</head>
+<body>
+  <!-- Admin Sign-In Gate -->
+  <section id="loginView" class="login-shell">
+    <div class="login-card">
+      <div class="login-brand">
+        <div class="mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          </svg>
+        </div>
+        <div>
+          <h1>Admin Caller Console</h1>
+          <p>Live user monitoring, tool time &amp; reviews</p>
+        </div>
+      </div>
+
+      <div id="adminLoginError" class="error-msg hidden"></div>
+
+      <form id="adminLoginForm">
+        <div class="field">
+          <label for="adminEmail">Admin Email</label>
+          <input id="adminEmail" type="email" required value="admin@aiexplore.hub" />
+        </div>
+        <div class="field">
+          <label for="adminPassword">Password</label>
+          <input id="adminPassword" type="password" required placeholder="Enter admin password" />
+        </div>
+        <button class="btn btn-primary" style="width:100%;height:42px;" type="submit">
+          Open Admin Command Center
+        </button>
+      </form>
+
+      <div class="demo-creds">
+        Default local admin:<br />
+        Email: <code>admin@aiexplore.hub</code> · Password: <code>admin123</code>
+      </div>
+      <div style="margin-top:14px;text-align:center;">
+        <a href="/" style="font-size:0.83rem;color:#4f46e5;font-weight:600;">← Back to AI Tools Explorer</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Admin Console -->
+  <div id="adminApp" class="admin-shell hidden">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+          </svg>
+        </div>
+        <div>
+          <strong>AI Explore Admin</strong>
+          <span>Live Caller &amp; Telemetry</span>
+        </div>
+      </div>
+
+      <nav class="nav-list">
+        <button class="nav-item active" data-view="overview" type="button">
+          <span class="nav-item-left">📊 Overview</span>
+        </button>
+        <button class="nav-item" data-view="live" type="button">
+          <span class="nav-item-left">📡 Live Explorers</span>
+          <span id="liveBadge" class="nav-badge live hidden">0</span>
+        </button>
+        <button class="nav-item" data-view="users" type="button">
+          <span class="nav-item-left">👥 Users &amp; Time</span>
+        </button>
+        <button class="nav-item" data-view="notifications" type="button">
+          <span class="nav-item-left">🔔 Caller Alerts</span>
+          <span id="unreadBadge" class="nav-badge hidden">0</span>
+        </button>
+        <button class="nav-item" data-view="reviews" type="button">
+          <span class="nav-item-left">⭐ Reviews</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="/" class="nav-item" style="text-decoration:none;">
+          <span class="nav-item-left">↗ Explorer Portal</span>
+        </a>
+        <button id="adminLogoutBtn" class="nav-item" type="button">
+          <span class="nav-item-left">🚪 Sign Out</span>
+        </button>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="admin-topbar">
+        <h2 id="viewTitle">Overview</h2>
+        <div class="topbar-controls">
+          <div id="sseStatusPill" class="status-pill">
+            <span class="live-dot"></span>
+            <span id="sseStatusText">LIVE CALLER READY</span>
+          </div>
+          <button id="soundToggleBtn" class="btn btn-secondary btn-sm" type="button" title="Toggle incoming caller ring chime">
+            🔔 Sound: ON
+          </button>
+          <button id="testCallerBtn" class="btn btn-secondary btn-sm" type="button" title="Preview incoming caller popup">
+            Test Ring
+          </button>
+          <a id="exportCsvLink" href="#" class="btn btn-secondary btn-sm">Export CSV</a>
+          <button id="refreshAllBtn" class="btn btn-primary btn-sm" type="button">Refresh</button>
+        </div>
+      </header>
+
+      <main id="adminContent" class="content-wrap"></main>
+    </div>
+  </div>
+
+  <!-- User Detail Inspector Drawer -->
+  <div id="userDrawer" class="drawer-backdrop hidden">
+    <div class="drawer-panel">
+      <div class="drawer-head">
+        <div>
+          <h3 id="drawerUserName" style="margin:0 0 3px;font-size:1.2rem;">User Details</h3>
+          <div id="drawerUserMeta" style="font-size:0.83rem;color:#64748b;"></div>
+        </div>
+        <button id="closeDrawerBtn" class="btn btn-secondary btn-sm" type="button">Close ✕</button>
+      </div>
+      <div id="drawerBody" class="drawer-body"></div>
+    </div>
+  </div>
+
+  <!-- Live Incoming Activity Caller Popup Stack -->
+  <div id="callerStack" class="caller-stack" aria-live="assertive"></div>
+
+  <script type="module" src="/static/js/admin.js"></script>
+</body>
+</html>
