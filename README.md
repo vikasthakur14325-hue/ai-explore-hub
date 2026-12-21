@@ -19,9 +19,9 @@
 | **Admin Caller Console** | https://ai-explore-hub.onrender.com/admin |
 | **GitHub Repository** | https://github.com/vikasthakur14325-hue/ai-explore-hub |
 
-**Default Admin Login (for demo):**
-- **Email:** `admin@aiexplore.hub`
-- **Password:** `admin123`
+**Admin Account Setup:**
+- Open `/admin` for the first time and create your admin account using **your own email & password** (first-time setup locks automatically once created).
+- You can also optionally set `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and `ADMIN_NAME` as environment variables on Render.
 
 > *Note: Hosted on Render's free tier, so the very first load after being idle may take ~30–60 seconds to wake up.*
 

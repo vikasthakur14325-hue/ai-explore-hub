@@ -11,6 +11,6 @@ if __name__ == "__main__":
     print("\n=== AI Explore Hub ===")
     print(f"User Explorer Portal : http://{host}:{port}")
     print(f"Admin Caller Console : http://{host}:{port}/admin")
-    print("Default Admin Login  : admin@aiexplore.hub / admin123\n")
+    print("Admin Setup/Login    : Use your own email & password at /admin\n")
 
     uvicorn.run("backend.main:app", host=host, port=port, reload=reload_enabled)

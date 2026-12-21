@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
@@ -993,26 +994,35 @@ def _seed_historical_activity(conn: Any, tool_map: dict[str, int]) -> None:
 
 
 def seed_database() -> None:
-    """Idempotently seed Admin account, 24 AI tools, and initial community records."""
+    """Idempotently seed optional env-configured Admin account, 24 AI tools, and initial community records."""
     now = utc_now_iso()
+    env_admin_email = os.environ.get("ADMIN_EMAIL", "").strip().lower()
+    env_admin_password = os.environ.get("ADMIN_PASSWORD", "")
+    env_admin_name = os.environ.get("ADMIN_NAME", "Administrator").strip() or "Administrator"
+
     with db_session() as conn:
-        # Ensure default Admin exists
-        conn.execute(
-            """
-            INSERT OR IGNORE INTO users
-                (name, email, password_hash, role_title, organization, is_admin, is_demo, created_at, last_seen_at)
-            VALUES (?, ?, ?, ?, ?, 1, 0, ?, ?)
-            """,
-            (
-                "Platform Admin",
-                "admin@aiexplore.hub",
-                hash_password("admin123"),
-                "Administrator",
-                "AI Explore Hub",
-                now,
-                now,
-            ),
-        )
+        # Remove the legacy hardcoded demo admin if no env override explicitly matches it
+        if env_admin_email != "admin@aiexplore.hub":
+            conn.execute("DELETE FROM users WHERE email = ? AND is_admin = 1", ("admin@aiexplore.hub",))
+
+        # Optionally seed an admin from environment variables (otherwise first-time setup via /admin UI)
+        if env_admin_email and env_admin_password:
+            conn.execute(
+                """
+                INSERT OR IGNORE INTO users
+                    (name, email, password_hash, role_title, organization, is_admin, is_demo, created_at, last_seen_at)
+                VALUES (?, ?, ?, ?, ?, 1, 0, ?, ?)
+                """,
+                (
+                    env_admin_name,
+                    env_admin_email,
+                    hash_password(env_admin_password),
+                    "Administrator",
+                    "AI Explore Hub",
+                    now,
+                    now,
+                ),
+            )
 
         # Upsert all 24 curated AI tools
         for tool in TOOLS_CATALOG:

@@ -930,6 +930,63 @@ async def end_tool_visit(request: Request, authorization: str | None = Header(de
 # ---------------------------------------------------------------------------
 
 
+class AdminSetupPayload(BaseModel):
+    name: str = Field(..., min_length=2, max_length=80)
+    email: str = Field(..., min_length=5, max_length=160)
+    password: str = Field(..., min_length=6, max_length=120)
+
+
+@app.get("/api/admin/status")
+async def admin_status() -> dict[str, bool]:
+    with db_session() as conn:
+        count = conn.execute("SELECT COUNT(*) AS c FROM users WHERE is_admin = 1").fetchone()["c"]
+    return {"admin_exists": count > 0}
+
+
+@app.post("/api/admin/setup")
+async def admin_setup(payload: AdminSetupPayload, request: Request) -> dict[str, Any]:
+    """Allow creating the first admin account with the owner's own email (locked once an admin exists)."""
+    email = payload.email.strip().lower()
+    if "@" not in email or "." not in email.split("@")[-1]:
+        raise HTTPException(status_code=400, detail="Please enter a valid email address.")
+
+    now = utc_now_iso()
+    ua = request.headers.get("user-agent", "")
+    ip = request.client.host if request.client else ""
+    with db_session() as conn:
+        existing_admin = conn.execute("SELECT COUNT(*) AS c FROM users WHERE is_admin = 1").fetchone()["c"]
+        if existing_admin > 0:
+            raise HTTPException(status_code=403, detail="Admin account is already configured. Please sign in.")
+
+        existing_user = conn.execute("SELECT * FROM users WHERE email = ?", (email,)).fetchone()
+        if existing_user:
+            # Upgrade existing owner account to admin with the chosen password & name
+            conn.execute(
+                """
+                UPDATE users
+                SET name = ?, password_hash = ?, role_title = 'Administrator', is_admin = 1, last_seen_at = ?
+                WHERE id = ?
+                """,
+                (payload.name.strip(), hash_password(payload.password), now, existing_user["id"]),
+            )
+            admin_id = existing_user["id"]
+        else:
+            cursor = conn.execute(
+                """
+                INSERT INTO users
+                    (name, email, password_hash, role_title, organization, is_admin, is_demo, created_at, last_seen_at)
+                VALUES (?, ?, ?, 'Administrator', 'AI Explore Hub', 1, 0, ?, ?)
+                """,
+                (payload.name.strip(), email, hash_password(payload.password), now, now),
+            )
+            admin_id = cursor.lastrowid
+
+        token = create_auth_session(conn, admin_id, user_agent=ua, ip_address=ip)
+        admin_row = conn.execute("SELECT * FROM users WHERE id = ?", (admin_id,)).fetchone()
+
+    return {"token": token, "admin": serialize_user(admin_row)}
+
+
 @app.post("/api/admin/login")
 async def admin_login(payload: LoginPayload, request: Request) -> dict[str, Any]:
     email = payload.email.strip().lower()

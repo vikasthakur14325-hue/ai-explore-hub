@@ -303,10 +303,23 @@ async function initAuth() {
   }
 }
 
-function showLogin() {
+async function showLogin() {
   disconnectEventStream();
   $("loginView").classList.remove("hidden");
   $("adminApp").classList.add("hidden");
+  $("adminLoginError").classList.add("hidden");
+  try {
+    const { admin_exists } = await api("/api/admin/status");
+    const needsSetup = !admin_exists;
+    $("adminLoginForm").classList.toggle("hidden", needsSetup);
+    $("adminSetupForm").classList.toggle("hidden", !needsSetup);
+    $("adminAuthNote").textContent = needsSetup
+      ? "First-time setup: create the Admin account with your own email & password. Once created, setup locks automatically."
+      : "Sign in with your registered admin email & password.";
+  } catch {
+    $("adminLoginForm").classList.remove("hidden");
+    $("adminSetupForm").classList.add("hidden");
+  }
 }
 
 async function enterConsole() {
@@ -866,6 +879,28 @@ function bindEvents() {
         body: JSON.stringify({
           email: $("adminEmail").value.trim(),
           password: $("adminPassword").value,
+        }),
+      });
+      state.token = data.token;
+      state.admin = data.admin;
+      localStorage.setItem(ADMIN_TOKEN_KEY, data.token);
+      enterConsole();
+    } catch (err) {
+      $("adminLoginError").textContent = err.message;
+      $("adminLoginError").classList.remove("hidden");
+    }
+  });
+
+  $("adminSetupForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    $("adminLoginError").classList.add("hidden");
+    try {
+      const data = await api("/api/admin/setup", {
+        method: "POST",
+        body: JSON.stringify({
+          name: $("setupName").value.trim(),
+          email: $("setupEmail").value.trim(),
+          password: $("setupPassword").value,
         }),
       });
       state.token = data.token;
