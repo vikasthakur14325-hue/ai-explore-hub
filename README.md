@@ -2,6 +2,15 @@
 
 A full-stack Python (**FastAPI + SQLite + Server-Sent Events**) web application where users can explore **24 curated AI tools**, learn **how to utilize each tool properly**, copy tested prompt templates, and publish reviews — while **Admins** receive **real-time incoming caller notifications** showing user details, which tools they are exploring, and exact time spent per tool.
 
+## Live Demo
+
+Open **AI Explore Hub** directly in your browser (no setup required):
+
+- **User Explorer Portal:** https://ai-explore-hub.onrender.com
+- **Admin Caller Console:** https://ai-explore-hub.onrender.com/admin *(default login: `admin@aiexplore.hub` / `admin123`)*
+
+> Free-tier Render services sleep after inactivity, so the very first load may take ~30–60 seconds to wake up.
+
 ## Try It in One Click (No Local Setup)
 
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/vikasthakur14325-hue/ai-explore-hub)
