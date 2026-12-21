@@ -1,10 +1,16 @@
-"""Convenient launcher for AI Explore Hub."""
+"""Launcher for AI Explore Hub (works locally, in Codespaces, and on cloud hosts)."""
 
+import os
 import uvicorn
 
 if __name__ == "__main__":
+    port = int(os.environ.get("PORT", "8000"))
+    host = os.environ.get("HOST", "0.0.0.0" if "PORT" in os.environ or os.environ.get("CODESPACES") else "127.0.0.1")
+    reload_enabled = os.environ.get("RELOAD", "1" if host == "127.0.0.1" else "0") == "1"
+
     print("\n=== AI Explore Hub ===")
-    print("User Explorer Portal : http://127.0.0.1:8000")
-    print("Admin Caller Console : http://127.0.0.1:8000/admin")
+    print(f"User Explorer Portal : http://{host}:{port}")
+    print(f"Admin Caller Console : http://{host}:{port}/admin")
     print("Default Admin Login  : admin@aiexplore.hub / admin123\n")
-    uvicorn.run("backend.main:app", host="127.0.0.1", port=8000, reload=True)
+
+    uvicorn.run("backend.main:app", host=host, port=port, reload=reload_enabled)
